@@ -32,7 +32,7 @@ test -f LoopWorkspace.xcworkspace/contents.xcworkspacedata
 test -f Loop/Loop.xcodeproj/project.pbxproj
 test -f LoopConfigOverride.xcconfig
 test -f VersionOverride.xcconfig
-grep -Fxq 'MAIN_APP_BUNDLE_IDENTIFIER = com.JZ282977XP.loopkit.Loop' LoopConfigOverride.xcconfig
+grep -Fxq 'MAIN_APP_BUNDLE_IDENTIFIER = com.JZ282977XP.loopkit' LoopConfigOverride.xcconfig
 grep -Fxq 'LOOP_DEVELOPMENT_TEAM = JZ282977XP' LoopConfigOverride.xcconfig
 grep -Fxq 'LOOP_CODE_SIGN_STYLE = Automatic' LoopConfigOverride.xcconfig
 
@@ -81,6 +81,11 @@ version.write_text(data)
 # submodule checkout. All extension IDs remain derived from the same root.
 pbx = Path("Loop/Loop.xcodeproj/project.pbxproj")
 text = pbx.read_text()
+# The pinned project appends .Loop at project scope (Debug and Release).
+# Validate that the configured base expands to the existing app identity for
+# every target, including WKCompanionAppBundleIdentifier and the App Group.
+if text.count('MAIN_APP_BUNDLE_IDENTIFIER = "$(inherited).Loop";') != 2:
+    raise SystemExit("Unexpected Loop project-level bundle suffix; review before building")
 old = 'PRODUCT_BUNDLE_IDENTIFIER = "$(MAIN_APP_BUNDLE_IDENTIFIER)";'
 new = 'PRODUCT_BUNDLE_IDENTIFIER = com.JZ282977XP.loopkit.Loop;'
 if text.count(old) != 2:
