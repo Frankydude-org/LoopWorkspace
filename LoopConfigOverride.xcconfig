@@ -14,3 +14,8 @@ SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) EXPERIMENTAL_FEATURES_ENABLED
 
 // Put your team id here for signing
 //LOOP_DEVELOPMENT_TEAM = UY678SP37Q
+
+// Xcode Cloud-specific signing identity for this prepared branch only.
+MAIN_APP_BUNDLE_IDENTIFIER = com.JZ282977XP.loopkit.Loop
+LOOP_DEVELOPMENT_TEAM = JZ282977XP
+LOOP_CODE_SIGN_STYLE = Automatic
