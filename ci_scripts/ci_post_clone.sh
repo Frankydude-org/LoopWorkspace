@@ -37,6 +37,7 @@ grep -Fxq 'LOOP_DEVELOPMENT_TEAM = JZ282977XP' LoopConfigOverride.xcconfig
 grep -Fxq 'LOOP_CODE_SIGN_STYLE = Automatic' LoopConfigOverride.xcconfig
 
 python3 - <<'PY'
+import json
 import os
 import re
 from pathlib import Path
@@ -50,6 +51,19 @@ for node in ET.parse(workspace).iter("FileRef"):
         project = Path(location.removeprefix("group:"))
         if project.is_absolute() or ".." in project.parts or not project.is_dir():
             raise SystemExit(f"Missing or unexpected pinned workspace project: {project}")
+
+# The app project lives in a pinned upstream submodule. Preserve the exact
+# Xcode-generated manifest in the parent repo and restore it only in this checkout.
+manifest = Path("ci_scripts/loop-xcodecloud-manifest.json")
+payload = json.loads(manifest.read_text())
+if payload != {"id": "15ac7e45-2c27-4c54-9caa-91b3e35ddb89", "targets": [{"id": "265339bc-f72b-43fe-952f-7f77401c9753", "name": "Loop"}]}:
+    raise SystemExit("Unexpected Xcode Cloud manifest for Loop; review onboarding")
+dest = Path("Loop/Loop.xcodeproj/xcshareddata/xcodecloud/manifest.json")
+if dest.exists() and json.loads(dest.read_text()) != payload:
+    raise SystemExit("Conflicting Loop Xcode Cloud manifest; review onboarding")
+dest.parent.mkdir(parents=True, exist_ok=True)
+dest.write_bytes(manifest.read_bytes())
+print("Restored verified Loop Xcode Cloud manifest.")
 
 # Preserve the release's marketing version, sync CFBundleVersion through the
 # workspace override inherited by the app, Watch and extensions.
